@@ -7,7 +7,7 @@
 Lý do chọn: số lệnh Q lên đến 10^5 nên cần thao tác nhanh. Nếu dùng mảng và sắp xếp lại sau mỗi lần thêm thì sẽ chậm hơn nhiều.
 
 3. Kết quả chạy bộ test
--Chương trình chạy đúng với ví dụ trong đề, cho ra lần lượt: OK, OK, OK, OK, DH02 5, DH02 5, DH03 5, 2, DUPLICATE, INVALID, DH01 2. Hai đơn DH02 và DH03 cùng mức 5 được xử lý đúng thứ tự đến. Các trường hợp sai như priority bằng 0, có ký tự lạ, mã đơn dài quá 20 ký tự, sai tên lệnh hoặc sai số tham số đều in INVALID. Khi hàng đợi rỗng, NEXT và PEEK in EMPTY.
+- cho  lần lượt: OK, OK, OK, OK, DH02 5, DH02 5, DH03 5, 2, DUPLICATE, INVALID, DH01 2. Hai đơn DH02 và DH03 cùng mức 5 được xử lý đúng thứ tự đến. Các trường hợp sai như priority bằng 0, có ký tự lạ, mã đơn dài quá 20 ký tự, sai tên lệnh hoặc sai số tham số đều in INVALID. Khi hàng đợi rỗng, NEXT và PEEK in EMPTY.
 
 4. Giới hạn còn tồn tại
 -Tập mã đơn đã dùng chỉ tăng chứ không giảm, nên bộ nhớ tăng theo số đơn đã thêm.
