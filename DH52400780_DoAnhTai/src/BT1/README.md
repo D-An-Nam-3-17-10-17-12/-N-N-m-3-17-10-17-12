@@ -142,10 +142,13 @@ Các file trong thư mục `tests/` (chạy bằng `solution < tests/tên_file.t
 | `Test3_ThieuSo.txt` | 5 truy vấn sai định dạng: thiếu số (`2 0 0 1`), thừa số (`2 0 0 1 1 5`), số âm (`-1`), `1e0`, `1a` | 5 dòng `INVALID` rồi 5 dòng `-` | Đúng |
 | `Test4_ThuaSo.txt` | Khai báo Q = 4 nhưng chỉ có 3 dòng truy vấn: `3 0 0 0 0 0 0` (k = 3, ba điểm trùng nhau, hợp lệ), `1 0 0` (k = 1), truy vấn k = 9 (ngoài khoảng 2 đến 8), và truy vấn thứ 4 bị thiếu | Phần 1: `0`, `INVALID`, `INVALID`, `INVALID`. Phần 2: `(0,0)`, `-`, `-`, `-` | Đúng |
 | `Test5_SaiSo.txt` | Kho 3 × 4 có vật cản ở giữa, 5 truy vấn: hàng 3 nằm ngoài kho, tọa độ rơi vào ô `#`, và 3 truy vấn hợp lệ với k = 2, k = 4, k = 8 | Phần 1: `INVALID`, `INVALID`, `5`, `7`, `8`. Phần 2 của 3 truy vấn hợp lệ là các đường đi có độ dài tương ứng | Đúng |
+| `Test6_TruyVanRong.txt` | Kiểm tra tốc độ ở kích thước lớn nhất của đề: kho 1000 × 1000 không có vật cản, 1 truy vấn k = 8 với các điểm (0,0), (999,999), (0,999), (999,0), (500,500), (250,750), (750,250), (100,900) | Phần 1: `3996`. Phần 2: `(0,0) (0,1) (0,2) (0,3) (0,4) (0,5) (0,6) (0,7) (0,8) (0,9) (0,10) ...` | Đúng |
 
-Các file `Test1` đến `Test5` dùng kết thúc dòng kiểu Windows (`\r\n`) và dòng cuối không có ký tự xuống dòng; chương trình vẫn đọc đúng.
+Các file `Test1` đến `Test6` dùng kết thúc dòng kiểu Windows (`\r\n`), `Test1` đến `Test5` còn có dòng cuối không có ký tự xuống dòng; chương trình vẫn đọc đúng.
 
-Cách kiểm tra: Phần 1 của `Test1` đến `Test5` được so sánh với một chương trình tham chiếu viết riêng bằng Python (BFS rồi thử mọi hoán vị), hai kết quả khớp hoàn toàn. Ngoài bộ test nộp kèm, Phần 1 cũng được so sánh với chương trình tham chiếu trên 300 bộ test ngẫu nhiên kích thước nhỏ (kho tối đa 7 × 7, có tường, có điểm sai), không có kết quả nào lệch; ví dụ trong đề (mục "Ví dụ" ở trên) cũng cho ra đúng đáp án của đề.
+Kiểm tra tốc độ với `Test6_TruyVanRong.txt` (kho 1000 × 1000, k = 8, tức 8 lần BFS trên 10^6 ô): chạy khoảng 3,1 giây ở cấu hình Debug (đo bằng `Measure-Command`, đã gồm thời gian đọc file).
+
+Cách kiểm tra: Phần 1 của `Test1` đến `Test5` được so sánh với một chương trình tham chiếu viết riêng bằng Python (BFS rồi thử mọi hoán vị), hai kết quả khớp hoàn toàn. Ngoài bộ test nộp kèm, Phần 1 cũng được so sánh với chương trình tham chiếu trên 300 bộ test ngẫu nhiên kích thước nhỏ (kho tối đa 7 × 7, có tường, có điểm sai), không có kết quả nào lệch; ví dụ trong đề (mục "Ví dụ" ở trên) cũng cho ra đúng đáp án của đề. Với `Test6`, kho không có vật cản nên khoảng cách giữa hai ô bằng khoảng cách Manhattan; thử mọi thứ tự ghé thăm 7 điểm bằng tay cho cùng kết quả `3996`.
 
 ## Giới hạn còn tồn tại
 
