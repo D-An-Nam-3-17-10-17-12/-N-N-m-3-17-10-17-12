@@ -103,11 +103,31 @@ INVALID
 
 ## Kết quả chạy bộ test
 
-Các file trong thư mục `tests/` kiểm tra:
+Các file trong thư mục `tests/` (đều dùng xuống dòng kiểu Windows `\r\n`, chương trình xử lý được cả `\n` lẫn `\r\n`):
 
-- dữ liệu sai: thiếu/thừa tham số, `qty` bằng 0, `1e5`, `12abc`, mã dài hơn 20 ký tự, lệnh viết thường, dòng rỗng, số quá lớn;
-- xuất qua nhiều lô, lô xuất hết vẫn không được nhập lại mã (`DUPLICATE_LOT`), xuất khi kho hết (`NOT_ENOUGH 0`);
-- kiểm tra tốc độ: file 100.000 lệnh chạy khoảng 1,5 giây ở cấu hình Debug (đo bằng `Measure-Command`, đã gồm thời gian đọc file).
+| File | Nội dung kiểm tra | Kết quả |
+| --- | --- | --- |
+| `Test1.txt` (9 lệnh) | Dữ liệu sai: `STOCK` thiếu tham số, `IMPORT` thiếu và thừa tham số, `qty` bằng 0, `1e5`, `12abc`, mã SKU dài 21 ký tự, lệnh viết thường `import`, `EXPORT` thiếu tham số | 9 dòng `INVALID`, đúng như mong đợi |
+| `Test2.txt` (3 lệnh) | Dòng rỗng; `qty` = 1.000.000.001 (vượt 10^9); `qty` có 20 chữ số (quá lớn) | 3 dòng `INVALID`, đúng như mong đợi |
+| `Test3.txt` (9 lệnh) | Xuất qua nhiều lô; lô đã xuất hết vẫn không được nhập lại mã; xuất khi không đủ hàng; xuất khi kho hết | Xem bên dưới, đúng như mong đợi |
+
+Chi tiết `Test3.txt`:
+
+| Lệnh | Kết quả | Giải thích |
+| --- | --- | --- |
+| `IMPORT X A1 5` | `OK` | |
+| `IMPORT X A2 10` | `OK` | |
+| `IMPORT X A3 10` | `OK` | |
+| `EXPORT X 20` | `A1:5 A2:10 A3:5` | Lấy hết A1, A2, còn lại 5 lấy từ A3 |
+| `STOCK X` | `5` | Còn lại 5 ở lô A3 |
+| `IMPORT X A1 7` | `DUPLICATE_LOT` | A1 đã xuất hết nhưng mã vẫn không được dùng lại |
+| `EXPORT X 6` | `NOT_ENOUGH 5` | Tồn kho 5 < 6, không xuất gì |
+| `EXPORT X 5` | `A3:5` | Xuất nốt lô A3 |
+| `EXPORT X 1` | `NOT_ENOUGH 0` | Kho đã hết |
+
+Ngoài ra, ví dụ trong đề cho kết quả trùng khớp với đáp án, kể cả khi file input dùng `\n`, `\r\n` hoặc có dấu cách thừa sau số Q.
+
+Kiểm tra tốc độ: file 100.000 lệnh chạy khoảng 1,5 giây ở cấu hình Debug (đo bằng `Measure-Command`, đã gồm thời gian đọc file).
 
 ## Giới hạn còn tồn tại
 
