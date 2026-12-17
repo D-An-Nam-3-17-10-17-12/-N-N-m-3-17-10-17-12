@@ -6,113 +6,210 @@ using System.Threading.Tasks;
 
 namespace Bai_2
 {
+    
+
+    class LoHang
+    {
+        private string m_maLo;
+        private long m_soLuong;
+
+        public string MaLo
+        {
+            get { return m_maLo; }
+            set { m_maLo = value; }
+        }
+
+        public long SoLuong
+        {
+            get { return m_soLuong; }
+            set { m_soLuong = value; }
+        }
+
+        public LoHang(string maLo, long soLuong)
+        {
+            m_maLo = maLo;
+            m_soLuong = soLuong;
+        }
+    }
+
     internal class Program
     {
         static void Main(string[] args)
         {
             
-
-            
-            Queue<string> hangDoiKho = new Queue<string>();
-
-            
-            Dictionary<string, int> thongTinDonHang = new Dictionary<string, int>();
-
-            
-            int thuTuHienTai = 1;
-
-            while (true)
+            Console.Write("Nhap so luong lenh Q (1 <= Q <= 100000): ");
+            string dongDau = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(dongDau) || !int.TryParse(dongDau.Trim(), out int Q) || Q < 1)
             {
-                Console.WriteLine("\n================  (FIFO) ================");
-                Console.WriteLine("1. nhap don hang vao kho");
-                Console.WriteLine("2. xuat don hang trong kho (FIFO)");
-                Console.WriteLine("3. Xem danh sach don hang trong kho");
-                Console.WriteLine("0. thoat ");
-                Console.Write("-> Chon : ");
+                Console.WriteLine("INVALID");
+                return;
+            }
 
-                string luaChon = Console.ReadLine();
+            
+            Dictionary<string, Queue<LoHang>> khoTheoSKU = new Dictionary<string, Queue<LoHang>>();
 
-                switch (luaChon)
+            
+            Dictionary<string, long> tongTonKho = new Dictionary<string, long>();
+
+            
+            HashSet<string> danhSachMaLo = new HashSet<string>();
+
+            
+            Console.WriteLine("\n===  CU PHAP LENH ===");
+            Console.WriteLine("1. Nhap kho : IMPORT <sku> <lot> <qty>  (vd: IMPORT MILK L01 40)");
+            Console.WriteLine("2. Xuat kho : EXPORT <sku> <qty>        (vd: EXPORT MILK 50)");
+            Console.WriteLine("3. Xem ton  : STOCK <sku>               (vd: STOCK MILK)");
+            Console.WriteLine("======================\n");
+
+            for (int i = 0; i < Q; i++)
+            {
+                Console.Write($"Nhap lenh thu {i + 1} (vd: IMPORT A L01 10): ");
+                string dongLenh = Console.ReadLine() ?? "";
+
+                
+                string[] tokens = dongLenh.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+
+                if (tokens.Length == 0)
                 {
-                    case "1": 
-                        Console.Write("\nNhap ma don hang (vd: 01, 02, DH03...): ");
-                        string maDon = Console.ReadLine().Trim();
+                    Console.WriteLine("-> Ket qua: INVALID\n");
+                    continue;
+                }
+
+                string lenh = tokens[0];
+
+                switch (lenh)
+                {
+                    case "IMPORT":
+                       
+                        if (tokens.Length != 4)
+                        {
+                            Console.WriteLine("-> Ket qua: INVALID\n");
+                            break;
+                        }
+
+                        string skuNhap = tokens[1];
+                        string maLo = tokens[2];
 
                         
-                        if (string.IsNullOrEmpty(maDon))
+                        if (skuNhap.Length > 20 || maLo.Length > 20 ||
+                            !long.TryParse(tokens[3], out long qtyNhap) || qtyNhap < 1 || qtyNhap > 1000000000)
                         {
-                            Console.WriteLine("Ma khong the de trong ");
+                            Console.WriteLine("-> Ket qua: INVALID\n");
                             break;
                         }
 
                         
-                        if (thongTinDonHang.ContainsKey(maDon))
+                        if (danhSachMaLo.Contains(maLo))
                         {
-                            Console.WriteLine($"ma don hang '{maDon}' da ton tai ( o thu tu  {thongTinDonHang[maDon]})!");
+                            Console.WriteLine("-> Ket qua: DUPLICATE_LOT\n");
+                            break;
                         }
-                        else
+
+                        
+                        if (!khoTheoSKU.ContainsKey(skuNhap))
                         {
-                            
-                            thongTinDonHang.Add(maDon, thuTuHienTai);
-
-                            
-                            hangDoiKho.Enqueue(maDon);
-
-                            Console.WriteLine($"da nhap don thanh cong '{maDon}' | Thu tu : {thuTuHienTai}");
-
-                            
-                            thuTuHienTai++;
+                            khoTheoSKU[skuNhap] = new Queue<LoHang>();
+                            tongTonKho[skuNhap] = 0;
                         }
+
+                        
+                        khoTheoSKU[skuNhap].Enqueue(new LoHang(maLo, qtyNhap));
+                        tongTonKho[skuNhap] += qtyNhap;
+                        danhSachMaLo.Add(maLo);
+
+                        Console.WriteLine("-> Ket qua: OK\n");
                         break;
 
-                    case "2": 
-                        if (hangDoiKho.Count == 0)
+                    case "EXPORT":
+                        
+                        if (tokens.Length != 3)
                         {
-                            Console.WriteLine("\nkho trong !");
+                            Console.WriteLine("-> Ket qua: INVALID\n");
+                            break;
                         }
-                        else
+
+                        string skuXuat = tokens[1];
+
+                        
+                        if (skuXuat.Length > 20 ||
+                            !long.TryParse(tokens[2], out long qtyCanXuat) || qtyCanXuat < 1 || qtyCanXuat > 1000000000)
+                        {
+                            Console.WriteLine("-> Ket qua: INVALID\n");
+                            break;
+                        }
+
+                        
+                        long tonHienTai = tongTonKho.ContainsKey(skuXuat) ? tongTonKho[skuXuat] : 0;
+
+                        
+                        if (tonHienTai < qtyCanXuat)
+                        {
+                            Console.WriteLine($"-> Ket qua: NOT_ENOUGH {tonHienTai}\n");
+                            break;
+                        }
+
+                        
+                        tongTonKho[skuXuat] -= qtyCanXuat;
+
+                        Queue<LoHang> hangDoiLo = khoTheoSKU[skuXuat];
+                        List<string> ketQuaXuat = new List<string>();
+                        long conThieu = qtyCanXuat;
+
+                        
+                        while (conThieu > 0 && hangDoiLo.Count > 0)
                         {
                             
-                            string maDonXuat = hangDoiKho.Dequeue();
+                            LoHang loDau = hangDoiLo.Peek();
 
-                            
-                            int thuTuCuaDon = thongTinDonHang[maDonXuat];
-
-                           
-                            thongTinDonHang.Remove(maDonXuat);
-
-                            Console.WriteLine($"\nDon hang : '{maDonXuat}' (don co thu tu nhap : {thuTuCuaDon})");
-                        }
-                        break;
-
-                    case "3": 
-                        Console.WriteLine("\n--- danh sach cac don hang trong kho ( tu cu toi moi ) ---");
-                        if (hangDoiKho.Count == 0)
-                        {
-                            Console.WriteLine("Kho trong .");
-                        }
-                        else
-                        {
-                           
-                            foreach (string ma in hangDoiKho)
+                            if (loDau.SoLuong <= conThieu)
                             {
                                 
-                                int thuTu = thongTinDonHang[ma];
-                                Console.WriteLine($"- Ma don: {ma} \t| Thu tu nhap : {thuTu}");
+                                ketQuaXuat.Add($"{loDau.MaLo}:{loDau.SoLuong}");
+                                conThieu -= loDau.SoLuong;
+                                hangDoiLo.Dequeue();
                             }
-                            Console.WriteLine($"Tong so don cho xuat : {hangDoiKho.Count}");
+                            else
+                            {
+                                
+                                ketQuaXuat.Add($"{loDau.MaLo}:{conThieu}");
+                                loDau.SoLuong -= conThieu;
+                                conThieu = 0;
+                            }
                         }
+
+                        Console.WriteLine($"-> Ket qua: {string.Join(" ", ketQuaXuat)}\n");
                         break;
 
-                    case "0":
-                        Console.WriteLine("Da thoat chuong trinh .");
-                        return;
+                    case "STOCK":
+                        
+                        if (tokens.Length != 2)
+                        {
+                            Console.WriteLine("-> Ket qua: INVALID\n");
+                            break;
+                        }
+
+                        string skuXem = tokens[1];
+
+                        if (skuXem.Length > 20)
+                        {
+                            Console.WriteLine("-> Ket qua: INVALID\n");
+                            break;
+                        }
+
+                        
+                        long soLuongCon = tongTonKho.ContainsKey(skuXem) ? tongTonKho[skuXem] : 0;
+                        Console.WriteLine($"-> Ket qua: {soLuongCon}\n");
+                        break;
 
                     default:
-                        Console.WriteLine("khong hop le vui long chon lai !");
+                        
+                        Console.WriteLine("-> Ket qua: INVALID\n");
                         break;
                 }
             }
+
+            Console.WriteLine("Hoan thanh tat ca cac lenh! Nhan Enter de thoat...");
+            Console.ReadLine();
         }
     }
 }

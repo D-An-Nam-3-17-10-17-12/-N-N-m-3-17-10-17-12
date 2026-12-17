@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace bai_3
 {
 
-    
+
     public class PriorityQueue<TElement, TPriority> where TPriority : IComparable<TPriority>
     {
         private List<(TElement Element, TPriority Priority)> _heap = new List<(TElement, TPriority)>();
@@ -44,7 +44,6 @@ namespace bai_3
             return _heap[0].Element;
         }
 
-       
         public List<TElement> GetSortedList()
         {
             var tempQueue = new PriorityQueue<TElement, TPriority>();
@@ -105,16 +104,15 @@ namespace bai_3
         }
     }
 
-    
     public class Order
     {
-        public string OrderId { get; set; }       
-        public int ArrivalOrder { get; set; }     
-        public int Priority { get; set; }        
+        public string OrderId { get; set; }
+        public int ArrivalOrder { get; set; }
+        public long Priority { get; set; }
 
         public override string ToString()
         {
-            return $"[Ma don hang: {OrderId} | thu tu den : {ArrivalOrder} | do uu tien : {Priority}]";
+            return $"{OrderId} {Priority}";
         }
     }
 
@@ -122,51 +120,66 @@ namespace bai_3
     {
         static void Main(string[] args)
         {
-           
-            
-
-           
-            Dictionary<string, Order> orderMap = new Dictionary<string, Order>();
-
-            
-            PriorityQueue<Order, (int NegPriority, int ArrivalOrder)> orderQueue = new PriorityQueue<Order, (int, int)>();
-
-            int arrivalCounter = 1; 
-
-            while (true)
+            Console.Write("Nhap so luong lenh Q (1 <= Q <= 100000): ");
+            string dongDau = Console.ReadLine();
+            if (string.IsNullOrWhiteSpace(dongDau) || !int.TryParse(dongDau.Trim(), out int Q) || Q < 1 || Q > 100000)
             {
-                Console.WriteLine("\n--- Quan ly don hang (uu tien > FIFO) ---");
-                Console.WriteLine("1. Nhap don hang");
-                Console.WriteLine("2. Xuat 1 don hang tiep theo (uu tien cao nhat > FIFO)");
-                Console.WriteLine("3. xuat toan bo don hang theo thu tu ");
-                Console.WriteLine("4. Xem danh sach don hang da duoc sap xep ");
-                Console.WriteLine("0. Thoat");
-                Console.Write("Chon: ");
+                Console.WriteLine("INVALID");
+                return;
+            }
 
-                string chon = Console.ReadLine();
+            
+            HashSet<string> usedOrderIds = new HashSet<string>();
 
-                switch (chon)
+            
+            PriorityQueue<Order, (long NegPriority, int ArrivalOrder)> orderQueue = new PriorityQueue<Order, (long, int)>();
+
+            int arrivalCounter = 1;
+
+            Console.WriteLine("\n=== CU PHAP LENH ===");
+            Console.WriteLine("1. Them don : ORDER <id> <priority>  (vd: ORDER DH01 5)");
+            Console.WriteLine("2. Xu ly don: NEXT                   (lay ra don gap nhat)");
+            Console.WriteLine("3. Xem don  : PEEK                   (xem don gap nhat, khong lay ra)");
+            Console.WriteLine("4. So luong : SIZE                   (xem so don dang cho)");
+            Console.WriteLine("====================\n");
+
+            for (int i = 0; i < Q; i++)
+            {
+                Console.Write($"Nhap lenh thu {i + 1} (vd: ORDER DH01 2): ");
+                string inputLine = Console.ReadLine() ?? "";
+                string[] tokens = inputLine.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+
+                if (tokens.Length == 0)
                 {
-                    case "1":
-                        Console.Write("Nhap ma don hang (VD: 01, 02, 05): ");
-                        string id = Console.ReadLine()?.Trim();
+                    Console.WriteLine("-> INVALID\n");
+                    continue;
+                }
 
-                        if (string.IsNullOrEmpty(id))
+                string command = tokens[0];
+
+                switch (command)
+                {
+                    case "ORDER":
+                        
+                        if (tokens.Length != 3)
                         {
-                            Console.WriteLine("-> ma don hang khong duoc de trong !");
+                            Console.WriteLine("-> INVALID\n");
                             break;
                         }
 
-                        if (orderMap.ContainsKey(id))
+                        string id = tokens[1];
+
+                        
+                        if (id.Length > 20 || !long.TryParse(tokens[2], out long priority) || priority < 1 || priority > 1000000000)
                         {
-                            Console.WriteLine($"-> ma don '{id}' da ton tai!");
+                            Console.WriteLine("-> INVALID\n");
                             break;
                         }
 
-                        Console.Write("Nhap do uu tien (cang cao cang uu tien ): ");
-                        if (!int.TryParse(Console.ReadLine(), out int priority))
+                       
+                        if (usedOrderIds.Contains(id))
                         {
-                            Console.WriteLine("-> do uu tien phai la so nguyen !");
+                            Console.WriteLine("-> DUPLICATE\n");
                             break;
                         }
 
@@ -177,65 +190,70 @@ namespace bai_3
                             Priority = priority
                         };
 
-                        
-                        orderMap.Add(id, newOrder);
+                        usedOrderIds.Add(id);
                         orderQueue.Enqueue(newOrder, (-newOrder.Priority, newOrder.ArrivalOrder));
 
-                        Console.WriteLine($"-> da them: {newOrder}");
+                        Console.WriteLine("-> OK\n");
                         break;
 
-                    case "2":
-                        if (orderQueue.Count == 0)
+                    case "NEXT":
+                        
+                        if (tokens.Length != 1)
                         {
-                            Console.WriteLine("-> Hang doi trong !");
+                            Console.WriteLine("-> INVALID\n");
                             break;
                         }
 
+                        if (orderQueue.Count == 0)
+                        {
+                            Console.WriteLine("-> EMPTY\n");
+                            break;
+                        }
+
+                        
                         Order nextOrder = orderQueue.Dequeue();
-                        orderMap.Remove(nextOrder.OrderId);
-                        Console.WriteLine($">>> Xuat don: {nextOrder}");
+                        Console.WriteLine($"-> {nextOrder.OrderId} {nextOrder.Priority}\n");
                         break;
 
-                    case "3":
-                        if (orderQueue.Count == 0)
+                    case "PEEK":
+                        
+                        if (tokens.Length != 1)
                         {
-                            Console.WriteLine("-> Hang doi dang trong !");
+                            Console.WriteLine("-> INVALID\n");
                             break;
                         }
 
-                        Console.WriteLine("\n--- Thu tu xuat don hang  ---");
-                        while (orderQueue.Count > 0)
-                        {
-                            Order current = orderQueue.Dequeue();
-                            orderMap.Remove(current.OrderId);
-                            Console.WriteLine($">>> {current}");
-                        }
-                        break;
-
-                    case "4":
                         if (orderQueue.Count == 0)
                         {
-                            Console.WriteLine("-> Hang doi dang trong !");
+                            Console.WriteLine("-> EMPTY\n");
                             break;
                         }
 
-                        Console.WriteLine("\n--- Danh sach da duoc sap xep ( Chuan bi xuat ) ---");
-                        List<Order> sortedOrders = orderQueue.GetSortedList();
-                        for (int i = 0; i < sortedOrders.Count; i++)
-                        {
-                            Console.WriteLine($"hang {i + 1}: {sortedOrders[i]}");
-                        }
+                        
+                        Order topOrder = orderQueue.Peek();
+                        Console.WriteLine($"-> {topOrder.OrderId} {topOrder.Priority}\n");
                         break;
 
-                    case "0":
-                        return;
+                    case "SIZE":
+                        
+                        if (tokens.Length != 1)
+                        {
+                            Console.WriteLine("-> INVALID\n");
+                            break;
+                        }
+
+                        Console.WriteLine($"-> {orderQueue.Count}\n");
+                        break;
 
                     default:
-                        Console.WriteLine("-> khong hop le vui long chon lai!");
+                        
+                        Console.WriteLine("-> INVALID\n");
                         break;
                 }
             }
+
+            Console.WriteLine("Hoan thanh! Nhan Enter de thoat...");
+            Console.ReadLine();
         }
     }
-
 }

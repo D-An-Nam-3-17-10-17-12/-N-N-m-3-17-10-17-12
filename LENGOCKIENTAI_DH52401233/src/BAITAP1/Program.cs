@@ -34,7 +34,7 @@ namespace bai1
         {
             m_row = 0;
             m_col = 0;
-            MaHang = "00";
+            MaHang = ".";
         }
 
         public KHOHANG(int row, int col, string orderCode)
@@ -44,70 +44,93 @@ namespace bai1
             MaHang = orderCode;
         }
     }
+
     internal class Program
     {
         static readonly int[] dRow = { -1, 1, 0, 0 };
         static readonly int[] dCol = { 0, 0, -1, 1 };
 
         
-        static List<KHOHANG> NhapKho()
-        {
-            List<KHOHANG> Node = new List<KHOHANG>(); //tao danh sach rong moi 
-
-            Console.Write("Nhập số lượng đơn hàng cần thêm vào kho: ");
-            int n;
-            n = int.Parse(Console.ReadLine()); 
-
-            for (int i = 0; i < n; i++) 
-            {
-                Console.WriteLine($"\n--- Nhập thông tin đơn hàng thứ {i + 1} ---");
-
-                Console.Write("Mã đơn hàng (0 1 2 3 or 01 02 03 or a b c d): ");
-                string code = Console.ReadLine().Trim();
-
-                int col, row;
-                while (true)
-                {
-                    Console.Write("Vị trí Cột (0 - 9): ");
-                    col = int.Parse(Console.ReadLine());
-
-                    Console.Write("Vị trí Hàng (0 - 9): ");
-                    row = int.Parse(Console.ReadLine());
-
-                    if (row >= 0 && row < 10 && col >= 0 && col < 10)
-                        break;
-
-                    Console.WriteLine("Lỗi: Hàng và Cột phải nằm trong phạm vi từ 0 đến 9!");
-                }
-
-                Node.Add(new KHOHANG(row, col, code)); //tao 1 don hang moi va them vao danh sach 
-            }
-
-            return Node;
-        }
+        static int minTotalSteps;
+        static List<int> bestOrder;
 
         
-        static string[,] Matrix(int rows, int cols, List<KHOHANG> ds)
+        static string[,] NhapBanDo(int rows, int cols)
         {
             string[,] matrix = new string[rows, cols];
+            Console.WriteLine($"\nNhap ban do kho ({rows} dong, moi dong {cols} ky tu '.'(loi di) hoac  '#'(vat can) ):");
 
-            
             for (int r = 0; r < rows; r++)
             {
-                for (int c = 0; c < cols; c++)
+                while (true)
                 {
-                    
-                    matrix[r, c] = $"{r}{c}";
+                    Console.Write($"Dong {r}: ");
+                    string line = (Console.ReadLine() ?? "").Trim();
+
+                    if (line.Length == cols)
+                    {
+                        bool hopLe = true;
+                        for (int c = 0; c < cols; c++)
+                        {
+                            if (line[c] != '.' && line[c] != '#')
+                            {
+                                hopLe = false;
+                                break;
+                            }
+                            matrix[r, c] = line[c].ToString();
+                        }
+                        if (hopLe) break;
+                    }
+                    Console.WriteLine($" chi duoc nhap {cols} ky tu chi gom '.' va '#'!");
                 }
             }
+            return matrix;
+        }
 
-           
-            foreach (KHOHANG KH in ds)
+       
+        static List<KHOHANG> NhapDonHang(string[,] matrix)
+        {
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            List<KHOHANG> danhSach = new List<KHOHANG>();
+
+            Console.Write("\nNhap so luong don hang them vao kho: ");
+            int n = int.Parse(Console.ReadLine());
+
+            for (int i = 0; i < n; i++)
             {
-                matrix[KH.Row, KH.Col] = KH.MaHang; // ghi de cot va dong cua don hang thanh ma hang 
+                Console.WriteLine($"\n--- Nhap thong tin don hang {i + 1} ---");
+                Console.Write("Ma don hang (vd: A1, B2, 01...): ");
+                string code = Console.ReadLine().Trim();
+
+                int row, col;
+                while (true)
+                {
+                    Console.Write($"Vi tri hang (0 - {rows - 1}): ");
+                    row = int.Parse(Console.ReadLine());
+
+                    Console.Write($"vi tri cot (0 - {cols - 1}): ");
+                    col = int.Parse(Console.ReadLine());
+
+                    if (row < 0 || row >= rows || col < 0 || col >= cols)
+                    {
+                        Console.WriteLine("toa do nam ngoai vi tri kho!");
+                    }
+                    else if (matrix[row, col] == "#")
+                    {
+                        Console.WriteLine("vi tri nay la vat can # vui long chon vi tri khac !");
+                    }
+                    else
+                    {
+                        break;
+                    }
+                }
+
+                matrix[row, col] = code; 
+                danhSach.Add(new KHOHANG(row, col, code));
             }
 
-            return matrix;
+            return danhSach;
         }
 
         
@@ -116,177 +139,261 @@ namespace bai1
             int rows = matrix.GetLength(0);
             int cols = matrix.GetLength(1);
 
-
+            Console.WriteLine("\n=== Ban do kho hang hien tai ===");
             for (int r = 0; r < rows; r++)
             {
                 for (int c = 0; c < cols; c++)
                 {
                     
-                    bool vuanhap = false;
                     foreach (KHOHANG o in orders)
                     {
                         if (o.Row == r && o.Col == c)
                         {
-                            vuanhap = true;
-                            break;
+                            
                         }
                     }
-
-                    // to mau phan biet vang cho don hang duoc them vao xanh la cho diem xuat phat va xam cho cac o trong
-                    if (vuanhap)
-                        Console.ForegroundColor = ConsoleColor.Yellow;
-                    else if (r == 0 && c == 0)
-                        Console.ForegroundColor = ConsoleColor.Green;
-                    else
-                        Console.ForegroundColor = ConsoleColor.DarkGray;
-
-                    Console.Write($"{matrix[r, c],-5}"); // can le cac o 5 ky tu 
+            
+                    Console.Write($"{matrix[r, c],-5}");
                 }
-                Console.WriteLine(); 
+                Console.WriteLine();
             }
             Console.ResetColor();
         }
-        static KHOHANG Timdonhang(string[,] matrix, string Code)
-        {
 
-            for (int r = 0; r < matrix.GetLength(0); r++)
+        
+        static KHOHANG TimDonHang(string[,] matrix, List<KHOHANG> orders, string maCanTim)
+        {
+            foreach (KHOHANG item in orders)
             {
-                for (int c = 0; c < matrix.GetLength(1); c++)
+                if (item.MaHang.Equals(maCanTim, StringComparison.OrdinalIgnoreCase))
                 {
-                    // so sanh ma nhap vao voi ky tu goc bo qua su khac biet in hoa va thuong vd "A1"="a1" neu giong nhau thi tim thay 
-                    if (matrix[r, c].Equals(Code, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return new KHOHANG(r, c, matrix[r, c]); 
-                    }
+                    return item;
                 }
             }
             return null;
         }
 
         
-        static void timduongngannhatBFS(string[,] matrix, string Code)
+        static void ChayBFS(string[,] matrix, KHOHANG startNode, out int[,] sobuoc, out KHOHANG[,] parent)
         {
             int rows = matrix.GetLength(0);
             int cols = matrix.GetLength(1);
 
+            bool[,] oldNode = new bool[rows, cols];
+            sobuoc = new int[rows, cols];
+            parent = new KHOHANG[rows, cols];
 
-            KHOHANG Node = Timdonhang(matrix, Code);
-            if (Node == null)
-            {
-                Console.WriteLine($"\n=> Không tìm thấy đơn hàng có mã '{Code}' trong kho!");
-                return;
-            }
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < cols; c++)
+                    sobuoc[r, c] = -1;
 
-            
-            bool[,] oldNode = new bool[rows, cols]; // node da di qua
-
-            
-            int[,] sobuoc = new int[rows, cols]; // dem so buoc 
-
-
-            KHOHANG[,] parent = new KHOHANG[rows, cols]; //  lưu ô cha ( ô  ở bước trước đó)
-
-            
-            Queue<KHOHANG> queue = new Queue<KHOHANG>(); //tao hang doi
-
-
-            KHOHANG startNode = new KHOHANG(0, 0, matrix[0, 0]); //dua diem xuat phat ve 0 0 
+            Queue<KHOHANG> queue = new Queue<KHOHANG>();
             queue.Enqueue(startNode);
-            oldNode[0, 0] = true;
-            sobuoc[0, 0] = 0;
-
-            KHOHANG found = null;
+            oldNode[startNode.Row, startNode.Col] = true;
+            sobuoc[startNode.Row, startNode.Col] = 0;
 
             while (queue.Count > 0)
             {
-                KHOHANG current = queue.Dequeue(); // lay tu vi tri dau tien cua hang doi 
+                KHOHANG current = queue.Dequeue();
 
-                
-                if (current.Row == Node.Row && current.Col == Node.Col)
-                {
-                    found = current; 
-                    break;
-                }
-
-                
                 for (int i = 0; i < 4; i++)
                 {
-                    int nextRow = current.Row + dRow[i]; // dich vi tri ke tiep tu vi tri dang dung 
+                    int nextRow = current.Row + dRow[i];
                     int nextCol = current.Col + dCol[i];
 
                     
-                    if (nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols && !oldNode[nextRow, nextCol])
+                    if (nextRow >= 0 && nextRow < rows && nextCol >= 0 && nextCol < cols
+                        && !oldNode[nextRow, nextCol] && matrix[nextRow, nextCol] != "#")
                     {
                         oldNode[nextRow, nextCol] = true;
-
-                        
                         sobuoc[nextRow, nextCol] = sobuoc[current.Row, current.Col] + 1;
-
-                       
                         parent[nextRow, nextCol] = current;
 
-                        
-                        queue.Enqueue(new KHOHANG(nextRow, nextCol, matrix[nextRow, nextCol])); // tao 1 doi tuong moi  va luu no vao o cuoi cung hang doi 
+                        queue.Enqueue(new KHOHANG(nextRow, nextCol, matrix[nextRow, nextCol]));
                     }
                 }
             }
+        }
 
-            
-            if (found != null) // da tim thay 
+        
+        static List<KHOHANG> TruyVetDuongDi(KHOHANG[,] parent, KHOHANG startNode, KHOHANG endNode)
+        {
+            List<KHOHANG> path = new List<KHOHANG>();
+            KHOHANG curr = endNode;
+
+            while (curr != null)
             {
-                int minSteps = sobuoc[found.Row, found.Col]; 
-                Console.WriteLine($"\n=> ĐÃ TÌM THẤY ĐƠN HÀNG '{Code}' TẠI VỊ TRÍ [{found.Row},{found.Col}]!");
-                Console.WriteLine($"=> Biến đếm số bước ngắn nhất: {minSteps} bước.");
+                path.Add(curr);
+                if (curr.Row == startNode.Row && curr.Col == startNode.Col)
+                    break;
+                curr = parent[curr.Row, curr.Col];
+            }
 
-              
-                List<KHOHANG> shortestPath = new List<KHOHANG>();
-                KHOHANG curr = found;
+            path.Reverse();
+            return path;
+        }
 
-                while (curr != null)
+        
+        static void TimThuTuToiUu(int k, int count, int currentIdx, int currentSteps, int[,] distMatrix, bool[] visited, List<int> currentOrder)
+        {
+            if (currentSteps >= minTotalSteps) return;
+
+            if (count == k)
+            {
+                minTotalSteps = currentSteps;
+                bestOrder = new List<int>(currentOrder);
+                return;
+            }
+
+            for (int nextIdx = 1; nextIdx < k; nextIdx++)
+            {
+                if (!visited[nextIdx] && distMatrix[currentIdx, nextIdx] != -1)
                 {
-                    shortestPath.Add(curr);
-                    if (curr.Row == 0 && curr.Col == 0)
-                        break;
-                    curr = parent[curr.Row, curr.Col];
-                }
+                    visited[nextIdx] = true;
+                    currentOrder.Add(nextIdx);
 
-                shortestPath.Reverse();
+                    TimThuTuToiUu(k, count + 1, nextIdx, currentSteps + distMatrix[currentIdx, nextIdx], distMatrix, visited, currentOrder);
 
-               
-                Console.WriteLine("\nLộ trình di chuyển ngắn nhất:");
-                Console.ForegroundColor = ConsoleColor.Green;
-                for (int i = 0; i < shortestPath.Count; i++)
-                {
-                    Console.Write($"{shortestPath[i].MaHang}[{shortestPath[i].Row},{shortestPath[i].Col}]");
-                    if (i < shortestPath.Count - 1)
-                    {
-                        Console.Write(" --> ");
-                    }
+                    currentOrder.RemoveAt(currentOrder.Count - 1);
+                    visited[nextIdx] = false;
                 }
-                Console.ResetColor();
-                Console.WriteLine();
             }
         }
 
         static void Main(string[] args)
         {
-            Console.OutputEncoding = Encoding.UTF8;
+            
 
             
-            List<KHOHANG> inputOrders = NhapKho();
+            Console.Write("Nhap so hang (R) cua kho: ");
+            int R = int.Parse(Console.ReadLine());
+            Console.Write("Nhap so cot (C) cua kho: ");
+            int C = int.Parse(Console.ReadLine());
+
+            
+            string[,] warehouse = NhapBanDo(R, C);
+            List<KHOHANG> allOrders = NhapDonHang(warehouse);
+
+            Xuat_Matrix(warehouse, allOrders);
+
+            
+            Console.WriteLine("\n--- Tim duong ngan nhat (Xuat phat tu [0,0]) ---");
+            Console.Write("Nhap cac ma don hang can lay (Cach nhau boi dau cach, vd: A1 hoặc A1 B2 C3): ");
+            string inputLine = Console.ReadLine() ?? "";
+            string[] danhSachMa = inputLine.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+
+            
+            int k = 1 + danhSachMa.Length;
+
+            
+            if (k < 2 || k > 8 || warehouse[0, 0] == "#")
+            {
+                Console.WriteLine("\n INVALID ");
+                Console.WriteLine("Lo trinh: -");
+                Console.ReadLine();
+                return;
+            }
+
+            
+            List<KHOHANG> points = new List<KHOHANG>();
+            points.Add(new KHOHANG(0, 0, warehouse[0, 0]));
+
+            foreach (string ma in danhSachMa)
+            {
+                KHOHANG donHang = TimDonHang(warehouse, allOrders, ma);
+                if (donHang == null || donHang.Row < 0 || donHang.Row >= R || donHang.Col < 0 || donHang.Col >= C || warehouse[donHang.Row, donHang.Col] == "#")
+                {
+                    Console.WriteLine($"\n INVALID ");
+                    Console.WriteLine("Lo trinh: -");
+                    Console.ReadLine();
+                    return;
+                }
+                points.Add(donHang);
+            }
+
+            
+            int[,] distMatrix = new int[k, k];
+            KHOHANG[][,] allParents = new KHOHANG[k][,];
+
+            for (int i = 0; i < k; i++)
+            {
+                ChayBFS(warehouse, points[i], out int[,] sobuoc, out KHOHANG[,] parent);
+                allParents[i] = parent;
+                for (int j = 0; j < k; j++)
+                {
+                    distMatrix[i, j] = sobuoc[points[j].Row, points[j].Col];
+                }
+            }
+
+            
+            for (int j = 1; j < k; j++)
+            {
+                if (distMatrix[0, j] == -1)
+                {
+                    Console.WriteLine("\n -1 ");
+                    Console.WriteLine("Lo trinh: -");
+                    Console.ReadLine();
+                    return;
+                }
+            }
+
+            
+            minTotalSteps = int.MaxValue;
+            bestOrder = new List<int>();
+            bool[] visited = new bool[k];
+            visited[0] = true;
+            TimThuTuToiUu(k, 1, 0, 0, distMatrix, visited, new List<int> { 0 });
+
+            if (minTotalSteps == int.MaxValue)
+            {
+                Console.WriteLine("\n -1");
+                Console.WriteLine("Lo trinh: -");
+                Console.ReadLine();
+                return;
+            }
+
+            
+            Console.WriteLine($"\n=> So buoc it nhat: {minTotalSteps}");
+
+            
+            Console.Write("=> Thu tu lay hang toi uu: ");
+            for (int i = 0; i < bestOrder.Count; i++)
+            {
+                int idx = bestOrder[i];
+                string tenDiem = (idx == 0) ? "Xuat phat" : $"Don {points[idx].MaHang}";
+                Console.Write($"{tenDiem}({points[idx].Row},{points[idx].Col})");
+                if (i < bestOrder.Count - 1) Console.Write(" -> ");
+            }
+            Console.WriteLine();
+
+            
+            List<KHOHANG> fullPath = new List<KHOHANG>();
+            fullPath.Add(points[0]);
+            for (int i = 0; i < bestOrder.Count - 1; i++)
+            {
+                int fromIdx = bestOrder[i];
+                int toIdx = bestOrder[i + 1];
+                List<KHOHANG> segment = TruyVetDuongDi(allParents[fromIdx], points[fromIdx], points[toIdx]);
+                for (int step = 1; step < segment.Count; step++)
+                {
+                    fullPath.Add(segment[step]);
+                }
+            }
 
            
-            string[,] warehouse = Matrix(10, 10, inputOrders);
-
+            Console.Write("=> Lo trinh chi tiet (toi da 10 buoc dau): ");
             
-            Console.WriteLine("\nMA TRẬN KHO HÀNG 10x10 SAU KHI SẮP XẾP ĐƠN HÀNG ===");
-            Xuat_Matrix(warehouse, inputOrders);
-
-            
-            Console.Write("\nNhập MÃ ĐƠN HÀNG cần xe tới lấy (tính từ [0,0]): ");
-            string targetOrderCode = Console.ReadLine().Trim();
-
-            timduongngannhatBFS(warehouse, targetOrderCode);
+            int limit = Math.Min(fullPath.Count, 11);
+            for (int i = 0; i < limit; i++)
+            {
+                Console.Write($"({fullPath[i].Row},{fullPath[i].Col}) ");
+            }
+            if (minTotalSteps > 10)
+            {
+                Console.Write("...");
+            }
+           
+            Console.WriteLine();
 
             Console.ReadLine();
         }

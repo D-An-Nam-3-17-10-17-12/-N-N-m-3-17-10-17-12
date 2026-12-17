@@ -8,13 +8,12 @@
 using namespace std;
 
 bool isNumeric(const string& s) {
-	if (s.empty()) return false;
+	if (s.empty() || s.size() > 9) return false;
 	for (char ch : s) {
-		if (!isdigit(ch)) return false;
+		if (!isdigit((unsigned char)ch)) return false;
 	}
 	return true;
 }
-
 vector<vector<int>> bfs(const vector<string>& grid, int R, int C, int sr, int sc, vector<vector<pair<int, int>>>& parent) {
 	vector<vector<int>> dist(R, vector<int>(C, -1));
 	parent.assign(R, vector<pair<int, int>>(C, { -1,-1 }));
@@ -59,7 +58,6 @@ int main() {
 	for (int i = 0;i < R;i++)
 		cin >> grid[i];
 
-
 	int Q;
 	if (!(cin >> Q)) return 0;
 	cin.ignore();
@@ -81,7 +79,7 @@ int main() {
 			loi("INVALID");
 			continue;
 		}
-		if (!isNumeric(tokens[0])) {
+		if (!isNumeric(tokens[0]) || tokens[0].size() > 9) {
 			loi("INVALID");
 			continue;
 		}
@@ -90,13 +88,13 @@ int main() {
 			loi("INVALID");
 			continue;
 		}
-		if (tokens.size() != 1 + 2 * k) {
+		if (tokens.size() != (size_t)(1 + 2 * k)) {
 			loi("INVALID");
 			continue;
 		}
 		bool allTokensValid = true;
 		for (size_t j = 1;j < tokens.size();j++) {
-			if (!isNumeric(tokens[j])) {
+			if (!isNumeric(tokens[j]) || tokens[j].size() > 9) {
 				allTokensValid = false;
 				break;
 			}
